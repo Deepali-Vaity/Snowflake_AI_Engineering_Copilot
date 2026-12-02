@@ -1,0 +1,11 @@
+2026-12-01 02:00:01,120 INFO  NIGHTLY_ALERT_LOAD started (synthetic sample log)
+2026-12-01 02:00:03,455 INFO  Connected to Snowflake account SAMPLE_ACCOUNT as role COPILOT_SANDBOX
+2026-12-01 02:00:07,010 ERROR 002003 (42S02): SQL compilation error:
+Object 'RAW.CUSTOMER_ALERT_STAGE' does not exist or not authorized.
+2026-12-01 02:00:07,500 WARN  Retrying step LOAD_RAW (attempt 1 of 3)
+2026-12-01 02:00:12,010 ERROR 002003 (42S02): SQL compilation error: Object 'RAW.CUSTOMER_ALERT_STAGE' does not exist or not authorized.
+2026-12-01 02:01:00,020 ERROR 100038 (22018): Numeric value 'N/A' is not recognized
+2026-12-01 02:01:05,020 ERROR 100038 (22018): Numeric value 'UNKNOWN' is not recognized
+2026-12-01 02:04:00,300 ERROR 000630 (57014): Statement reached its statement or warehouse timeout of 60 second(s) and was canceled.
+2026-12-01 02:05:10,000 ERROR 100072 (22000): NULL result in a non-nullable column
+2026-12-01 02:06:00,000 INFO  NIGHTLY_ALERT_LOAD finished with errors
