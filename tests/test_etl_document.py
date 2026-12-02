@@ -32,13 +32,14 @@ def section(md, n):
 
 
 # ------------------------------------------------------------------------------------------ markdown
-def test_all_fifteen_required_sections_are_present_in_order():
+def test_all_twenty_sections_are_present_in_order():
     md = build_markdown(data(business_requirement="Load alert facts."))
     titles = re.findall(r"^## (\d+)\. (.+)$", md, re.M)
     assert [t for _, t in titles] == [
         "Business objective", "Technical objective", "Source systems", "Source tables", "Target tables", "Column mapping",
         "Transformation logic", "Join conditions", "Filtering conditions", "Primary keys", "Dependencies", "Data quality considerations",
-        "Assumptions", "Deployment considerations", "Validation queries"]
+        "Assumptions", "Deployment considerations", "Validation queries", "Data type mappings", "Business rules", "Error handling recommendations",
+        "Testing requirements", "Evidence summary"]
 
 
 def test_inference_notice_is_prominent_and_no_mapping_is_called_confirmed():
@@ -222,7 +223,7 @@ def wb_of(d):
 
 def test_workbook_has_the_expected_sheets_and_mapping_columns():
     wb = wb_of(data())
-    assert wb.sheetnames == ["README", "Mapping", "Uncertain", "Unmapped target", "Source not mapped", "Joins", "Filters", "Data quality", "Validation queries"]
+    assert wb.sheetnames == ["README", "Mapping", "Uncertain", "Unmapped target", "Source not mapped", "Data type mappings", "Joins", "Filters", "Data quality", "Validation queries"]
     ws = wb["Mapping"]
     headers = [c.value for c in ws[1]]
     assert headers[:3] == ["#", "Target table", "Target column"] and "Certainty" in headers and "Reviewer decision" in headers
@@ -295,3 +296,34 @@ def test_sql_reference_adds_a_formatted_copy_only_when_it_is_verified():
 
 def test_reference_has_no_crlf_and_is_plain_text():
     assert "\r" not in build_sql_reference(data())
+
+
+def test_data_type_mappings_use_metadata_and_flag_conversions():
+    src = make("RAW", "SRC", [("K", "NUMBER(10,0)", False), ("TXT", "VARCHAR(100)", True), ("D", "VARCHAR(10)", True)])
+    tgt = make("ANALYTICS", "TGT", [("K", "NUMBER(10,0)", False), ("TXT", "VARCHAR(20)", True), ("D", "DATE", True), ("N", "NUMBER(5,0)", True)])
+    sql = "INSERT INTO ANALYTICS.TGT (K, TXT, D, N) SELECT K, TXT, D, CAST(K AS NUMBER(5,0)) FROM RAW.SRC"
+    sec = section(build_markdown(data(sql, ST + [src, tgt])), 16)
+    rows = {ln.split("|")[1].strip(): ln for ln in sec.splitlines() if ln.startswith("| ") and "---" not in ln}
+    assert "none (same type)" in rows["K"] and "shorter than source VARCHAR(100)" in rows["TXT"] and "implicit conversion or narrowing" in rows["D"] and "explicit: CAST" in rows["N"]
+
+
+def test_business_rules_come_only_from_the_sql_and_the_requirement_and_unknowns_are_listed():
+    md = build_markdown(data(business_requirement="Rank alerts"))
+    sec = section(md, 17)
+    assert "Confirmed fact (user statement)" in sec and "Requirement as supplied: Rank alerts" in sec and "NOT a.ALERT_ID IS NULL" in sec and "LEFT join to RAW.PRODUCT" in sec
+    assert "SEVERITY_RANK" in sec.split("**Unknown")[1] or "no ELSE" in sec.split("**Unknown")[1] or "None found" in sec
+    assert "invented" in sec and "Rank alerts" not in section(build_markdown(data()), 17)
+
+
+def test_error_handling_and_testing_sections_are_rule_based_and_say_nothing_was_run():
+    md = build_markdown(data())
+    err, tst = section(md, 18), section(md, 19)
+    assert "restartable" in err and "not** derived from your environment" in err and "LEFT" not in err or "join match" in err
+    assert "nothing here has been run" in tst.lower() and "Row count" in tst and "Regression" in tst and "ALERT_KEY" in tst
+
+
+def test_evidence_summary_separates_the_four_classes_and_never_confirms_inferred_mappings():
+    sec = section(build_markdown(data()), 20)
+    for cls in ("Confirmed fact", "Inferred", "Unknown", "Assumption requiring validation"):
+        assert f"| {cls} |" in sec
+    assert "never refers to an inferred mapping" in sec and "not confirmed" in sec

@@ -30,12 +30,12 @@ No AI or API is called. Claude Enterprise is used by **manual handoff** only, an
 
 ## Document sections
 
-Business objective (your text, verbatim) - Technical objective - Source systems - Source tables - Target tables - Column mapping - Transformation logic - Join conditions - Filtering conditions - Primary keys - Dependencies - Data quality considerations - Assumptions - Deployment considerations - Validation queries. Each section states where its content comes from (SQL, metadata, user). Existing documentation goes to an appendix, unverified, with a check for table names that do not appear in the SQL.
+Business objective (your text, verbatim) - Technical objective - Source systems - Source tables - Target tables - Column mapping - Transformation logic - Join conditions - Filtering conditions - Primary keys - Dependencies - Data quality considerations - Assumptions - Deployment considerations - Validation queries - Data type mappings - Business rules (only what the SQL or your requirement states; unknowns listed) - Error handling recommendations - Testing requirements - Evidence summary (Confirmed fact / Inferred / Unknown / Assumption requiring validation). Each section states where its content comes from (SQL, metadata, user). Existing documentation goes to an appendix, unverified, with a check for table names that do not appear in the SQL.
 
 ## Exports
 
 * **Markdown** - the document.
-* **Excel** (`openpyxl`): sheets README, Mapping, Uncertain, Unmapped target, Source not mapped, Joins, Filters, Data quality, Validation queries. Text is stored as text (never as a formula); uncertain rows are shaded.
+* **Excel** (`openpyxl`): sheets README, Mapping, Uncertain, Unmapped target, Source not mapped, Data type mappings, Joins, Filters, Data quality, Validation queries. Text is stored as text (never as a formula); uncertain rows are shaded.
 * **SQL reference** - your SQL exactly as supplied, a formatted copy when it re-verifies, and the generated validation queries (read-only SELECTs, **not executed**).
 
 ## Claude handoff rules
